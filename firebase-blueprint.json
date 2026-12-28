@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public student profile displayed on listings and seller cards without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "collegeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "yearOfStudy": { "type": "string", "maxLength": 40 },
+        "emailDomain": { "type": "string", "maxLength": 80 },
+        "campusVerified": { "type": "boolean" },
+        "isBlocked": { "type": "boolean" },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "collegeName", "department", "yearOfStudy", "emailDomain", "campusVerified", "isBlocked", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private student PII readable only by the owner or an admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "emailVerified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-controlled administrator grant document. Read-only from clients.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Student campus enrollment verification request reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "collegeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "emailDomain": { "type": "string", "maxLength": 80 },
+        "studentIdNote": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "yearOfStudy": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "collegeName", "emailDomain", "studentIdNote", "department", "yearOfStudy", "status", "reviewNote", "createdAt", "updatedAt"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "Student-to-student marketplace item available for sale, rent, or exchange.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "listingType": { "type": "string", "enum": ["sale", "rent", "exchange"] },
+        "price": { "type": "number" },
+        "rentalUnit": { "type": "string", "enum": ["day", "week", "month", ""] },
+        "securityDeposit": { "type": "number" },
+        "availableFrom": { "type": "string", "maxLength": 20 },
+        "availableTo": { "type": "string", "maxLength": 20 },
+        "exchangeDesired": { "type": "string", "maxLength": 240 },
+        "condition": { "type": "string", "enum": ["new", "like_new", "good", "fair"] },
+        "images": { "type": "array" },
+        "sellerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "maxLength": 80 },
+        "collegeName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "paused", "sold", "rented", "removed"] },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "listingType", "price", "rentalUnit", "securityDeposit", "availableFrom", "availableTo", "exchangeDesired", "condition", "images", "sellerId", "sellerName", "collegeName", "status", "featured", "createdAt", "updatedAt"]
+    },
+    "AvailabilitySlot": {
+      "title": "AvailabilitySlot",
+      "description": "Public non-PII approved rental date range used to prevent overlapping bookings.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "ownerId", "requestId", "startDate", "endDate", "createdAt"]
+    },
+    "BookingLedger": {
+      "title": "BookingLedger",
+      "description": "Single per-listing contention document serialized inside Firestore transactions to prevent overlapping rental approvals.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "slots": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "version", "slots", "updatedAt"]
+    },
+    "Favourite": {
+      "title": "Favourite",
+      "description": "Saved listing bookmark owned by a single student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "listingId", "createdAt"]
+    },
+    "RentalRequest": {
+      "title": "RentalRequest",
+      "description": "Rental booking request with owner approval, overlap guard, and return tracking.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "renterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "renterName": { "type": "string", "maxLength": 80 },
+        "renterCollege": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "rentalUnit": { "type": "string", "enum": ["day", "week", "month"] },
+        "unitPrice": { "type": "number" },
+        "securityDeposit": { "type": "number" },
+        "totalEstimate": { "type": "number" },
+        "message": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "returned", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "listingTitle", "ownerId", "renterId", "renterName", "renterCollege", "startDate", "endDate", "rentalUnit", "unitPrice", "securityDeposit", "totalEstimate", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ExchangeRequest": {
+      "title": "ExchangeRequest",
+      "description": "Peer-to-peer product exchange proposal between two students.",
+      "type": "object",
+      "properties": {
+        "requestedListingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestedListingTitle": { "type": "string", "maxLength": 120 },
+        "requestedOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "offeredListingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "offeredListingTitle": { "type": "string", "maxLength": 120 },
+        "proposerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "proposerName": { "type": "string", "maxLength": 80 },
+        "proposerCollege": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestedListingId", "requestedListingTitle", "requestedOwnerId", "offeredListingId", "offeredListingTitle", "proposerId", "proposerName", "proposerCollege", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 conversation thread between two students.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "listingId": { "type": "string", "maxLength": 128 },
+        "listingTitle": { "type": "string", "maxLength": 120 },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "unreadBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "participantNames", "listingId", "listingTitle", "lastMessage", "lastSenderId", "unreadBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message inside a private conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "text", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time user notification strictly bound to an authorized source document.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["message", "rental_request", "rental_approved", "rental_rejected", "rental_returned", "exchange_proposal", "exchange_accepted", "exchange_rejected", "verification_update"] },
+        "sourceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "body": { "type": "string", "maxLength": 240 },
+        "link": { "type": "string", "maxLength": 200, "pattern": "^/[a-zA-Z0-9/_?=&%\\-]*$" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "type", "sourceId", "title", "body", "link", "read", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed against a listing or user.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "maxLength": 128 },
+        "listingTitle": { "type": "string", "maxLength": 120 },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "dismissed", "action_taken"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "listingTitle", "reporterId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Per-user block entry preventing messaging interactions.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "blockedName", "createdAt"]
+    },
+    "AdminSettings": {
+      "title": "AdminSettings",
+      "description": "Marketplace-wide settings including per-college verification domains and categories.",
+      "type": "object",
+      "properties": {
+        "approvedDomains": { "type": "array" },
+        "collegeConfigs": { "type": "array" },
+        "categories": { "type": "array" },
+        "allowPublicRegistration": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["approvedDomains", "categories", "allowPublicRegistration", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserPublic" },
+      "description": "Public student profile visible on seller cards and directory."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "UserPrivate" },
+      "description": "Private student PII (email, phone) strictly isolated to owner and admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Server-controlled admin grant documents."
+    },
+    "/verificationRequests/{requestId}": {
+      "schema": { "$ref": "VerificationRequest" },
+      "description": "Student campus verification requests reviewed by admins."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "Listing" },
+      "description": "Campus marketplace listings for sale, rent, or exchange."
+    },
+    "/listings/{listingId}/bookingState/{stateId}": {
+      "schema": { "$ref": "BookingLedger" },
+      "description": "Single per-listing contention document serialized inside rental transactions."
+    },
+    "/listings/{listingId}/availability/{slotId}": {
+      "schema": { "$ref": "AvailabilitySlot" },
+      "description": "Approved rental date blocks to prevent overlapping bookings without exposing renter PII."
+    },
+    "/favourites/{favouriteId}": {
+      "schema": { "$ref": "Favourite" },
+      "description": "Student-owned saved listing bookmarks."
+    },
+    "/rentalRequests/{requestId}": {
+      "schema": { "$ref": "RentalRequest" },
+      "description": "Rental bookings between renters and owners."
+    },
+    "/exchangeRequests/{requestId}": {
+      "schema": { "$ref": "ExchangeRequest" },
+      "description": "Exchange proposals between students."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "Conversation" },
+      "description": "Private 1-to-1 conversation threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "Message" },
+      "description": "Messages belonging to a conversation thread."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "Notification" },
+      "description": "Per-user real-time notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "Report" },
+      "description": "Moderation reports submitted by students."
+    },
+    "/blockedUsers/{blockId}": {
+      "schema": { "$ref": "BlockedUser" },
+      "description": "Blocked user pairs managed by individual students."
+    },
+    "/adminSettings/{settingId}": {
+      "schema": { "$ref": "AdminSettings" },
+      "description": "Marketplace categories and per-college verification configuration."
+    }
+  }
+}

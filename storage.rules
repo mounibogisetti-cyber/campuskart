@@ -1,0 +1,88 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Deny all access by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // IMPORTANT NAMED-DATABASE NOTE:
+    // Firebase Storage Security Rules cross-service Firestore lookups (firestore.get/exists)
+    // only target the `(default)` Firestore database. If your app uses a named Firestore
+    // database (such as `ai-studio-9a4a7a98-3c01-4580-8e97-ca291f109b04`), these checks will
+    // fail closed (deny uploads) unless you either use the `(default)` database OR mirror
+    // `campusVerified`, `isBlocked`, and `admin` flags into Firebase Auth Custom Claims via
+    // a trusted Cloud Function / Admin SDK on a user-owned upgraded project.
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNotBlocked(uid) {
+      return firestore.exists(/databases/(default)/documents/users/$(uid))
+        && firestore.get(/databases/(default)/documents/users/$(uid)).data.isBlocked != true;
+    }
+
+    function isCampusVerified(uid) {
+      return request.auth.token.campusVerified == true || (
+        firestore.exists(/databases/(default)/documents/users/$(uid))
+        && firestore.get(/databases/(default)/documents/users/$(uid)).data.campusVerified == true
+      );
+    }
+
+    function isVerifiedStudent(uid) {
+      return isAdmin() || (
+        isEmailVerified()
+        && isNotBlocked(uid)
+        && isCampusVerified(uid)
+      );
+    }
+
+    function isValidFileName(fileName) {
+      return fileName.size() >= 1
+        && fileName.size() <= 128
+        && fileName.matches('^[a-zA-Z0-9._\\-]+$');
+    }
+
+    function isValidImage() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('^image/(jpeg|png|webp)$');
+    }
+
+    // Product listing photos: publicly readable, immutable on create, restricted to
+    // verified non-blocked owners uploading into their own directory (or admins).
+    match /listings/{userId}/{fileName} {
+      allow read: if true;
+      allow create: if isValidFileName(fileName)
+        && isValidImage()
+        && (
+          isAdmin() || (
+            isOwner(userId)
+            && isVerifiedStudent(request.auth.uid)
+          )
+        );
+      allow update: if false;
+      allow delete: if isAdmin() || (
+        isOwner(userId)
+        && isNotBlocked(request.auth.uid)
+      );
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "CampusKart",
+  "description": "Everything campus needs. One marketplace. A verified student-to-student platform to buy, sell, rent, and exchange campus essentials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
